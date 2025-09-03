@@ -7,16 +7,29 @@ function Login({ setIsLoggedIn }) {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    // Dummy login
-    if (username === "user" && password === "1234") {
-      localStorage.setItem("token", "dummy-token");
-      setIsLoggedIn(true);
-      navigate("/dashboard");
-    } else {
-      setMessage("Username atau password salah");
+    try {
+      const res = await fetch("http://localhost:3000/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem("authtoken", data.token); // use authtoken as you wanted
+        setIsLoggedIn(true);
+        navigate("/dashboard");
+      } else {
+        setMessage(data.error || "Login failed");
+      }
+    } catch (error) {
+      setMessage("Something went wrong. Please try again.");
     }
   };
 
@@ -31,7 +44,9 @@ function Login({ setIsLoggedIn }) {
         </h2>
 
         <div className="mb-4">
-          <label className="block mb-1 font-medium text-gray-700">Username</label>
+          <label className="block mb-1 font-medium text-gray-700">
+            Username
+          </label>
           <input
             type="text"
             value={username}
@@ -43,7 +58,9 @@ function Login({ setIsLoggedIn }) {
         </div>
 
         <div className="mb-4">
-          <label className="block mb-1 font-medium text-gray-700">Password</label>
+          <label className="block mb-1 font-medium text-gray-700">
+            Password
+          </label>
           <input
             type="password"
             value={password}
